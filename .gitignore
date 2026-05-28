@@ -1,0 +1,24 @@
+# Временные файлы Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Виртуальное окружение
+venv/
+env/
+
+# Файлы сборки PyInstaller
+build/
+dist/
+*.spec
+
+# Данные программы
+downloads/
+releases/
+*.log
+
+# Файлы IDE
+.idea/
+.vscode/
+*.swp
