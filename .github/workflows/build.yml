@@ -1,0 +1,52 @@
+name: Build and Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Тэг для создания релиза (например, v0.6). Если заполнить - создастся релиз на GitHub.'
+        required: false
+        type: string
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests customtkinter pyinstaller
+
+      - name: Build executable with PyInstaller
+        run: |
+          # Собираем exe файл. Указываем --upx-dir=. чтобы использовать upx.exe из корня репозитория
+          cd code
+          pyinstaller --noconfirm --onefile --windowed --upx-dir .. --name Advanced-OpenWRT-Image-Builder main.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Advanced-OpenWRT-Image-Builder.exe
+          path: code/dist/Advanced-OpenWRT-Image-Builder.exe
+
+      - name: Create Release and Upload Asset
+        if: ${{ github.event.inputs.release_tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.release_tag }}
+          name: Release ${{ github.event.inputs.release_tag }}
+          files: code/dist/Advanced-OpenWRT-Image-Builder.exe
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
